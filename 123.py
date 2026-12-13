@@ -1,15 +1,22 @@
 import streamlit as st
 
 st.set_page_config(
-    page_title="Retro Mid-2000s Tetris", page_icon="🕹️", layout="centered"
+    page_title="Windows Vista Aero Tetris", page_icon="🪟", layout="centered"
 )
 
 st.markdown(
     """
     <style>
     .stApp {
-        background-color: #0d0d0d;
-        color: #00ffcc;
+        background-color: #000000;
+        overflow: hidden;
+    }
+    /* Disable main page scrolling */
+    html, body, [data-testid="stAppViewContainer"], [data-testid="stVerticalBlock"] {
+        overflow: hidden !important;
+        height: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
     }
     </style>
     """,
@@ -21,12 +28,12 @@ tetris_html = """
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-  body {
-    background-color: #0a0a0c;
-    color: #fff;
-    font-family: 'Press Start 2P', monospace;
+  html, body {
+    background-color: #000000;
+    color: #1e395b;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -34,108 +41,285 @@ tetris_html = """
     height: 100vh;
     margin: 0;
     overflow: hidden;
+    outline: none;
+    -webkit-font-smoothing: antialiased;
   }
-  .cabinet {
-    border: 8px ridge #222;
-    background: #000;
-    padding: 20px;
-    box-shadow: 0 0 40px rgba(0, 255, 204, 0.4), inset 0 0 30px #000;
-    border-radius: 12px;
-    display: flex;
-    gap: 20px;
+
+  /* Authentic Windows Vista Aero Glass Window Frame - Compact & Perfectly Fitted */
+  .window {
+    background: linear-gradient(135deg, rgba(230, 242, 255, 0.94) 0%, rgba(195, 222, 250, 0.88) 100%);
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    border-radius: 8px 8px 6px 6px;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.95), 
+                inset 0 1px 0 rgba(255, 255, 255, 0.95),
+                0 0 0 1px rgba(30, 90, 160, 0.65);
+    width: 480px;
+    overflow: hidden;
     position: relative;
+    box-sizing: border-box;
   }
+
+  .window-header {
+    background: linear-gradient(to bottom, #f0f7ff 0%, #c4e0fb 38%, #7db6ed 39%, #468cd2 100%);
+    padding: 6px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #2866a6;
+    color: #0b2545;
+    font-weight: 600;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .window-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Authentic Windows Vista Rectangular Titlebar Controls */
+  .window-controls {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+  }
+
+  .vista-ctrl-btn {
+    width: 20px;
+    height: 15px;
+    background: linear-gradient(to bottom, #ffffff 0%, #e2effd 50%, #c5def7 51%, #eaf4ff 100%);
+    border: 1px solid #3c7fb1;
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+    font-family: 'Segoe UI', sans-serif;
+    color: #1e395b;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.9);
+  }
+
+  .vista-ctrl-btn:hover {
+    background: linear-gradient(to bottom, #ffffff 0%, #f0f7ff 50%, #d2e6fc 51%, #f5fcff 100%);
+    border-color: #286bb0;
+  }
+
+  .vista-ctrl-btn.close:hover {
+    background: linear-gradient(to bottom, #f88379 0%, #e81123 100%);
+    color: white;
+    border-color: #a80000;
+  }
+
+  .window-body {
+    padding: 14px;
+    display: flex;
+    gap: 14px;
+    background: linear-gradient(135deg, rgba(238, 246, 254, 0.8) 0%, rgba(205, 228, 250, 0.7) 100%);
+  }
+
   canvas {
-    background-color: #050508;
-    border: 4px solid #00ffcc;
-    box-shadow: 0 0 15px #00ffcc;
+    background-color: #030813;
+    border: 2px solid #326ea6;
+    border-radius: 4px;
+    box-shadow: inset 0 0 15px rgba(0,0,0,0.95), 0 3px 10px rgba(10,35,70,0.25);
   }
+
   .side-panel {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    width: 160px;
+    width: 150px;
   }
-  .stats-box {
-    border: 2px dashed #ff0077;
-    padding: 10px;
+
+  /* Authentic Windows Vista GroupBox Style */
+  .vista-groupbox {
+    border: 1px solid #8ab4df;
+    border-radius: 4px;
+    padding: 8px 10px;
+    background: rgba(255, 255, 255, 0.5);
+    box-shadow: inset 0 1px 3px rgba(255,255,255,0.8);
+    margin-bottom: 10px;
+    position: relative;
+  }
+
+  .vista-groupbox legend {
+    font-size: 9.5px;
+    font-weight: 600;
+    color: #1a4d80;
+    padding: 0 4px;
+    margin-bottom: 2px;
+  }
+
+  .stat-value {
+    font-size: 16px;
+    font-weight: 700;
+    color: #0b2545;
     text-align: center;
-    background: rgba(255, 0, 119, 0.1);
-    box-shadow: 0 0 10px #ff0077;
-    margin-bottom: 12px;
-  }
-  .stats-box h3 {
-    font-size: 9px;
-    color: #ff0077;
-    margin: 0 0 6px 0;
-  }
-  .stats-box p {
-    font-size: 13px;
     margin: 0;
-    color: #fff;
-    text-shadow: 0 0 5px #ff0077;
   }
+
   .controls-hint {
-    font-size: 7px;
-    line-height: 1.5;
-    color: #aaa;
-    border-top: 1px dashed #444;
-    padding-top: 10px;
+    font-size: 8.5px;
+    line-height: 1.4;
+    color: #1e395b;
+    border-top: 1px solid rgba(138, 180, 223, 0.6);
+    padding-top: 6px;
+    font-weight: 400;
   }
-  .btn {
-    background: #00ffcc;
-    color: #000;
-    border: none;
-    padding: 10px;
-    font-family: 'Press Start 2P', monospace;
-    font-size: 9px;
+
+  /* Authentic Windows Vista Glossy Button */
+  .vista-btn {
+    background: linear-gradient(to bottom, #ffffff 0%, #f4f9ff 45%, #d4e7fc 50%, #9bc6f3 100%);
+    border: 1px solid #3c7fb1;
+    border-radius: 4px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 
+                inset 0 -1px 2px rgba(0, 50, 100, 0.2),
+                0 2px 4px rgba(0, 0, 0, 0.15);
+    color: #1e395b;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 7px 12px;
     cursor: pointer;
-    font-weight: bold;
-    box-shadow: 0 0 10px #00ffcc;
-    margin-top: 5px;
     width: 100%;
-    transition: 0.1s;
+    text-align: center;
+    transition: all 0.1s ease;
   }
-  .btn:hover {
-    background: #fff;
-    box-shadow: 0 0 15px #fff;
+
+  .vista-btn:hover {
+    background: linear-gradient(to bottom, #ffffff 0%, #ffffff 45%, #e3f0fe 50%, #afdfed 100%);
+    border-color: #2b628d;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 
+                inset 0 -1px 2px rgba(0, 60, 120, 0.3),
+                0 3px 6px rgba(0, 0, 0, 0.2);
   }
-  /* CRT scanline aesthetic overlay */
-  .cabinet::after {
-    content: " ";
-    display: block;
+
+  .vista-btn:active {
+    background: linear-gradient(to bottom, #89bfe8 0%, #b8defc 50%, #e3f0fe 100%);
+    box-shadow: inset 0 2px 4px rgba(10, 40, 80, 0.3);
+  }
+
+  /* Windows Vista Dialog Popup Modal */
+  .modal-overlay {
     position: absolute;
-    top: 0; left: 0; bottom: 0; right: 0;
-    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.3) 50%);
-    background-size: 100% 4px;
-    z-index: 10;
-    pointer-events: none;
-    border-radius: 12px;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(10, 30, 60, 0.45);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    visibility: hidden;
+    opacity: 0;
+    transition: 0.2s ease-in-out;
+    border-radius: 8px;
+  }
+
+  .modal-overlay.active {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .dialog-box {
+    background: linear-gradient(135deg, #f5fbff 0%, #d5eafc 100%);
+    border: 2px solid #3c7fb1;
+    border-radius: 6px;
+    width: 280px;
+    box-shadow: 0 20px 45px rgba(5,20,40,0.5), inset 0 1px 0 rgba(255,255,255,0.95);
+    overflow: hidden;
+    text-align: center;
+  }
+
+  .dialog-header {
+    background: linear-gradient(to bottom, #e4f2ff 0%, #7db6ed 100%);
+    color: #0b2545;
+    padding: 7px 10px;
+    font-size: 10.5px;
+    font-weight: 600;
+    text-align: left;
+    border-bottom: 1px solid #3c7fb1;
+  }
+
+  .dialog-content {
+    padding: 16px 14px;
+    font-size: 11px;
+    color: #1e395b;
+    line-height: 1.4;
+    font-weight: 400;
+  }
+
+  .dialog-icon {
+    font-size: 24px;
+    margin-bottom: 6px;
+  }
+
+  .dialog-footer {
+    padding: 8px 12px;
+    background: #c5def7;
+    border-top: 1px solid #9fcbf5;
+    display: flex;
+    justify-content: center;
+  }
+
+  .dialog-btn {
+    width: 110px;
   }
 </style>
 </head>
 <body>
 
-<div class="cabinet">
-  <canvas id="tetris" width="240" height="400"></canvas>
-  <div class="side-panel">
-    <div>
-      <div class="stats-box">
-        <h3>SCORE</h3>
-        <p id="score">0</p>
-      </div>
-      <div class="stats-box">
-        <h3>LEVEL</h3>
-        <p id="level">1</p>
-      </div>
-      <button class="btn" id="startBtn">START</button>
+<div class="window">
+  <div class="window-header">
+    <div class="window-title">
+      <span>🪟</span> Tetris - Windows Vista Aero Edition
     </div>
-    <div class="controls-hint">
-      <strong>CONTROLS:</strong><br>
-      ← / → : Move<br>
-      ↓ : Soft Drop<br>
-      ↑ : Rotate<br>
-      Space : Hard Drop
+    <div class="window-controls">
+      <div class="vista-ctrl-btn">🗕</div>
+      <div class="vista-ctrl-btn">🗖</div>
+      <div class="vista-ctrl-btn close">✕</div>
+    </div>
+  </div>
+
+  <div class="window-body">
+    <!-- Compacted scale 24 for canvas to fit comfortably without scrolling -->
+    <canvas id="tetris" width="240" height="408" tabindex="1"></canvas>
+    <div class="side-panel">
+      <div>
+        <div class="vista-groupbox">
+          <legend>SCORE</legend>
+          <p class="stat-value" id="score">0</p>
+        </div>
+        <div class="vista-groupbox">
+          <legend>LEVEL</legend>
+          <p class="stat-value" id="level">1</p>
+        </div>
+        <button class="vista-btn" id="startBtn">START</button>
+      </div>
+      <div class="controls-hint">
+        <strong>CONTROLS:</strong><br>
+        ← → / A D : Move<br>
+        ↓ / S : Soft Drop<br>
+        ↑ / W : Rotate<br>
+        Space : Hard Drop
+      </div>
+    </div>
+
+    <!-- Authentic Vista Dialog Popup -->
+    <div class="modal-overlay" id="popupModal">
+      <div class="dialog-box">
+        <div class="dialog-header">Windows Information</div>
+        <div class="dialog-content">
+          <div class="dialog-icon" id="popupIcon">🌟</div>
+          <p id="popupMessage">Wonderful game! You did fantastic stacking those blocks. Ready for another round?</p>
+        </div>
+        <div class="dialog-footer">
+          <button class="vista-btn dialog-btn" id="popupBtn">Play Again</button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -143,9 +327,9 @@ tetris_html = """
 <script>
 const canvas = document.getElementById('tetris');
 const context = canvas.getContext('2d');
-context.scale(20, 20);
+context.scale(24, 24);
 
-const arena = createMatrix(12, 20);
+const arena = createMatrix(10, 17);
 
 const player = {
     pos: {x: 0, y: 0},
@@ -156,13 +340,13 @@ const player = {
 
 const colors = [
     null,
-    '#FF0d72', // I
-    '#0DC2FF', // J
-    '#0DFF72', // L
-    '#F538FF', // O
-    '#FF8E0D', // S
-    '#FFE138', // T
-    '#3877FF', // Z
+    '#ff4d4f', // I - Vibrant Red
+    '#1890ff', // J - Vivid Blue
+    '#fa8c16', // L - Warm Orange
+    '#722ed1', // O - Purple
+    '#52c41a', // S - Bright Green
+    '#fadb14', // T - Sunny Yellow
+    '#13c2c2', // Z - Cyan
 ];
 
 function createMatrix(w, h) {
@@ -219,14 +403,31 @@ function createPiece(type) {
     }
 }
 
+// 7-Bag Randomizer for regular and balanced block distribution
+let pieceBag = [];
+function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+
+function nextPieceType() {
+    if (pieceBag.length === 0) {
+        pieceBag = shuffle(['T', 'O', 'L', 'J', 'I', 'S', 'Z']);
+    }
+    return pieceBag.pop();
+}
+
 function drawMatrix(matrix, offset) {
     matrix.forEach((row, y) => {
         row.forEach((value, x) => {
             if (value !== 0) {
                 context.fillStyle = colors[value];
                 context.fillRect(x + offset.x, y + offset.y, 1, 1);
-                context.lineWidth = 0.05;
-                context.strokeStyle = '#fff';
+                context.lineWidth = 0.04;
+                context.strokeStyle = 'rgba(255,255,255,0.85)';
                 context.strokeRect(x + offset.x, y + offset.y, 1, 1);
             }
         });
@@ -234,7 +435,7 @@ function drawMatrix(matrix, offset) {
 }
 
 function draw() {
-    context.fillStyle = '#050508';
+    context.fillStyle = '#030813';
     context.fillRect(0, 0, canvas.width, canvas.height);
     drawMatrix(arena, {x: 0, y: 0});
     drawMatrix(player.matrix, player.pos);
@@ -283,16 +484,29 @@ function playerMove(dir) {
 }
 
 function playerReset() {
-    const pieces = 'TJLOSZI';
-    player.matrix = createPiece(pieces[Math.floor(pieces.length * Math.random())]);
+    player.matrix = createPiece(nextPieceType());
     player.pos.y = 0;
     player.pos.x = (arena[0].length / 2 | 0) - (player.matrix[0].length / 2 | 0);
     if (collide(arena, player)) {
-        arena.forEach(row => row.fill(0));
-        player.score = 0;
-        player.level = 1;
-        updateScore();
+        isRunning = false;
+        showPopup("🌟 Great Job!", `Fantastic effort! You scored ${player.score} points and reached Level ${player.level}. Want to play again?`);
     }
+}
+
+function showPopup(title, msg) {
+    document.querySelector('.dialog-header').innerText = title;
+    document.getElementById('popupMessage').innerText = msg;
+    document.getElementById('popupModal').classList.add('active');
+    startBtn.innerText = "START";
+}
+
+function hidePopup() {
+    document.getElementById('popupModal').classList.remove('active');
+    arena.forEach(row => row.fill(0));
+    pieceBag = [];
+    player.score = 0;
+    player.level = 1;
+    updateScore();
 }
 
 function playerRotate(dir) {
@@ -326,7 +540,7 @@ function collide(arena, player) {
 function arenaSweep() {
     let rowCount = 1;
     outer: for (let y = arena.length - 1; y > 0; --y) {
-        for (let x = 0; x < arena[y].length; ++x) {
+        for (let x = 0; x < arena[y].length; x++) {
             if (arena[y][x] === 0) {
                 continue outer;
             }
@@ -337,12 +551,12 @@ function arenaSweep() {
 
         player.score += rowCount * 100 * player.level;
         rowCount *= 2;
-        player.level = Math.floor(player.score / 1000) + 1;
+        player.level = Math.floor(player.score / 500) + 1;
     }
 }
 
 let dropCounter = 0;
-let dropInterval = 1000;
+let dropInterval = 900;
 let lastTime = 0;
 let isRunning = false;
 
@@ -361,18 +575,28 @@ function update(time = 0) {
 function updateScore() {
     document.getElementById('score').innerText = player.score;
     document.getElementById('level').innerText = player.level;
-    dropInterval = Math.max(100, 1000 - (player.level - 1) * 100);
+    dropInterval = Math.max(180, 900 - (player.level - 1) * 60);
 }
 
+/* Ensure focus and prevent browser scrolling on all game keys */
+window.addEventListener('click', () => {
+    window.focus();
+    canvas.focus();
+});
+
 document.addEventListener('keydown', event => {
+    const gameKeys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' ', 'a', 'd', 'w', 's', 'A', 'D', 'W', 'S'];
+    if (gameKeys.includes(event.key)) {
+        event.preventDefault();
+    }
     if (!isRunning) return;
-    if (event.key === 'ArrowLeft') {
+    if (event.key === 'ArrowLeft' || event.key === 'a' || event.key === 'A') {
         playerMove(-1);
-    } else if (event.key === 'ArrowRight') {
+    } else if (event.key === 'ArrowRight' || event.key === 'd' || event.key === 'D') {
         playerMove(1);
-    } else if (event.key === 'ArrowDown') {
+    } else if (event.key === 'ArrowDown' || event.key === 's' || event.key === 'S') {
         playerDrop();
-    } else if (event.key === 'ArrowUp') {
+    } else if (event.key === 'ArrowUp' || event.key === 'w' || event.key === 'W') {
         playerRotate(1);
     } else if (event.key === ' ') {
         while (!collide(arena, player)) {
@@ -389,7 +613,9 @@ document.addEventListener('keydown', event => {
 
 const startBtn = document.getElementById('startBtn');
 startBtn.addEventListener('click', () => {
+    canvas.focus();
     if (!isRunning) {
+        hidePopup();
         isRunning = true;
         if (!player.matrix) {
             playerReset();
@@ -403,10 +629,21 @@ startBtn.addEventListener('click', () => {
     }
 });
 
+document.getElementById('popupBtn').addEventListener('click', () => {
+    canvas.focus();
+    hidePopup();
+    isRunning = true;
+    playerReset();
+    lastTime = performance.now();
+    update();
+    startBtn.innerText = "PAUSE";
+});
+
+canvas.focus();
 draw();
 </script>
 </body>
 </html>
 """
 
-st.components.v1.html(tetris_html, height=480, scrolling=False)
+st.components.v1.html(tetris_html, height=500, scrolling=False)
